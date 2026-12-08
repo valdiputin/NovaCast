@@ -64,7 +64,7 @@ async function SalesTab({ storeId }: { storeId: string }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         <KpiStat icon={<ShoppingBag className="w-8 h-8" strokeWidth={2.2} />} tileClass="bg-blue-50 text-[#1565F5]" value={money(sum(ordersToday))} label="Doanh thu hôm nay" sub={<Change value={pctChange(sum(ordersToday), sum(ordersY))} />} />
         <KpiStat icon={<Box className="w-8 h-8" />} tileClass="bg-blue-50 text-[#1565F5]" value={variants.length.toLocaleString("vi-VN")} label="Tổng sản phẩm" sub={<Change value={pctChange(variants.length, variantsOld)} />} />
         <KpiStat icon={<ShoppingCart className="w-8 h-8" fill="currentColor" />} tileClass="bg-emerald-50 text-emerald-600" value={ordersToday.length.toLocaleString("vi-VN")} label="Đơn hàng hôm nay" sub={<Change value={pctChange(ordersToday.length, ordersY.length)} />} />
@@ -87,7 +87,7 @@ async function SalesTab({ storeId }: { storeId: string }) {
           >
             Cảnh báo tồn kho
           </CardTitle>
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[440px]">
             <thead className="bg-[#F1F5FD]">
               <tr>
                 <th className={TH + " rounded-l-xl"}>Sản phẩm</th>
@@ -122,11 +122,11 @@ async function SalesTab({ storeId }: { storeId: string }) {
                 </tr>
               )}
             </tbody>
-          </table>
+          </table></div>
         </Card>
       </div>
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         <BottomCard icon={<Box className="w-8 h-8" />} tile="bg-blue-50 text-[#1565F5]" label="Tồn kho hiện tại" value={<>{stockNow.toLocaleString("vi-VN")} <span className="text-base font-medium">sản phẩm</span></>} extra={<Change value={pctChange(stockNow, stockWeekAgo)} />} />
         <BottomCard icon={<ShoppingCart className="w-8 h-8" fill="currentColor" />} tile="bg-purple-50 text-purple-600" label="Đơn hàng chờ xử lý" value={`${pending} đơn`} href="/retail/orders?status=PENDING" />
         <BottomCard icon={<Undo2 className="w-8 h-8" />} tile="bg-emerald-50 text-emerald-600" label="Trả hàng hôm nay" value={`${returnsToday} đơn`} href="/retail/returns" />
@@ -171,7 +171,7 @@ async function StockTab({ storeId, days }: { storeId: string; days: number }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         <KpiStat icon={<CircleDollarSign className="w-8 h-8" fill="currentColor" stroke="white" />} tileClass="bg-blue-50 text-[#1565F5]" value={money(sumSub(ordersToday))} label="Doanh thu / Giá trị xuất bán hôm nay" sub={<Change value={pctChange(sumSub(ordersToday), sumSub(ordersY))} />} />
         <KpiStat icon={<Box className="w-8 h-8" />} tileClass="bg-blue-50 text-[#1565F5]" value={money(value)} label="Tổng giá trị hàng tồn" />
         <KpiStat icon={<AlertTriangle className="w-8 h-8" fill="currentColor" stroke="white" />} tileClass="bg-amber-50 text-amber-500" value={low.count} label="Cảnh báo sắp hết hàng" sub={<span className="text-sm font-semibold text-rose-500">Cần nhập thêm hàng</span>} href="/retail/products?stock=low" />
@@ -198,7 +198,7 @@ async function StockTab({ storeId, days }: { storeId: string; days: number }) {
           >
             Cảnh báo hàng sắp hết
           </CardTitle>
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[520px]">
             <thead className="bg-[#F1F5FD]">
               <tr>
                 <th className={TH + " rounded-l-xl"}>Mã hàng</th>
@@ -227,7 +227,7 @@ async function StockTab({ storeId, days }: { storeId: string; days: number }) {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         </Card>
       </div>
     </>

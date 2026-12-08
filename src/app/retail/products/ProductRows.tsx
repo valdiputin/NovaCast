@@ -39,7 +39,7 @@ export function ProductTable({ rows, categories, sortHref }: { rows: ProductRow[
   const allChecked = rows.length > 0 && ids.length === rows.length;
 
   return (
-    <table className="w-full">
+    <div className="overflow-x-auto"><table className="w-full min-w-[820px]">
       <thead className="bg-[#F1F5FD]">
         <tr>
           <th className={TH + " w-14 text-center"}>
@@ -152,6 +152,6 @@ export function ProductTable({ rows, categories, sortHref }: { rows: ProductRow[
           </tr>
         )}
       </tbody>
-    </table>
+    </table></div>
   );
 }

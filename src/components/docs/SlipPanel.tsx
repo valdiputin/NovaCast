@@ -34,7 +34,11 @@ const TITLE: Record<SlipKindName, [string, string]> = {
 };
 
 export function SlipPanel({
-  catalog, customers, locations, initial, closeHref,
+  catalog,
+  customers,
+  locations,
+  initial,
+  closeHref,
 }: {
   catalog: CatalogItem[];
   customers: { id: string; name: string }[];
@@ -43,12 +47,13 @@ export function SlipPanel({
   closeHref: string;
 }) {
   const router = useRouter();
-  const [d, setD] = useState<SlipDraft>(initial.lines.length ? initial : { ...initial, lines: [{ key: newKey(), itemId: "", qty: 1, price: 0, discount: 0 }] });
+  const [d, setD] = useState<SlipDraft>(
+    initial.lines.length ? initial : { ...initial, lines: [{ key: newKey(), itemId: "", qty: 1, price: 0, discount: 0 }] }
+  );
   const [pending, start] = useTransition();
   const readOnly = !!d.status && d.status !== "DRAFT";
   const total = d.lines.filter((l) => l.itemId).reduce((s, l) => s + lineTotal(l), 0);
   const isReturn = d.kind === "CUSTOMER_RETURN";
-  // Xuất hủy / chuyển kho: hiện tồn tại vị trí nguồn
   const withSource = (l: DocLine): DocLine => (isReturn ? l : { ...l, locationId: d.fromLocationId });
 
   const submit = (approve: boolean) =>
@@ -90,51 +95,88 @@ export function SlipPanel({
   return (
     <DocPanel
       title={d.code ? `${TITLE[d.kind][1]} ${d.code}` : TITLE[d.kind][0]}
-      icon={<Icon className="w-8 h-8" />}
+      icon={<Icon className="w-6 h-6 sm:w-8 sm:h-8" />}
       closeHref={closeHref}
-      badge={d.status ? <Pill label={SLIP_STATUS[d.status].label} tone={SLIP_STATUS[d.status].tone} className="ml-2 bg-white" /> : null}
+      badge={d.status ? <Pill label={SLIP_STATUS[d.status].label} tone={SLIP_STATUS[d.status].tone} className="bg-white" /> : null}
       footer={
         <>
-          <div className="mr-auto text-[19px] font-bold text-[#1E293B]">{isReturn ? `Giá trị hoàn: ${total.toLocaleString("vi-VN")} ₫` : null}</div>
+          <div className="w-full sm:w-auto sm:mr-auto text-lg sm:text-[19px] font-bold text-[#1E293B]">
+            {isReturn ? `Giá trị hoàn: ${total.toLocaleString("vi-VN")} ₫` : null}
+          </div>
           {d.id && (
-            <Link href={`/print/slip/${d.id}`} target="_blank" className="inline-flex items-center gap-2 h-14 px-5 rounded-xl border border-slate-200 text-[17px] font-semibold text-[#1E293B] hover:bg-slate-50">
+            <Link
+              href={`/print/slip/${d.id}`}
+              target="_blank"
+              className="inline-flex items-center justify-center gap-2 h-12 sm:h-14 px-4 sm:px-5 rounded-xl border border-slate-200 text-base sm:text-[17px] font-semibold text-[#1E293B] hover:bg-slate-50 w-full sm:w-auto"
+            >
               <Printer className="w-5 h-5" /> In phiếu
             </Link>
           )}
           {d.id && d.status !== "CANCELLED" && (
-            <button disabled={pending} onClick={cancel} className="inline-flex items-center gap-2 h-14 px-5 rounded-xl border border-rose-200 text-[17px] font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50">
+            <button
+              disabled={pending}
+              onClick={cancel}
+              className="inline-flex items-center justify-center gap-2 h-12 sm:h-14 px-4 sm:px-5 rounded-xl border border-rose-200 text-base sm:text-[17px] font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50 w-full sm:w-auto"
+            >
               <XCircle className="w-5 h-5" /> Hủy phiếu
             </button>
           )}
           {!readOnly && (
             <>
-              <button disabled={pending} onClick={() => submit(false)} className="inline-flex items-center gap-2.5 h-14 px-6 rounded-xl border border-blue-200 bg-blue-50/60 text-[18px] font-semibold text-[#1565F5] hover:bg-blue-50 disabled:opacity-50">
-                <Save className="w-6 h-6" /> Lưu tạm
+              <button
+                disabled={pending}
+                onClick={() => submit(false)}
+                className="inline-flex items-center justify-center gap-2 h-12 sm:h-14 px-5 sm:px-6 rounded-xl border border-blue-200 bg-blue-50/60 text-base sm:text-[18px] font-semibold text-[#1565F5] hover:bg-blue-50 disabled:opacity-50 w-full sm:w-auto"
+              >
+                <Save className="w-5 h-5 sm:w-6 sm:h-6" /> Lưu tạm
               </button>
-              <button disabled={pending} onClick={() => submit(true)} className="inline-flex items-center gap-2.5 h-14 px-7 rounded-xl bg-[#1565F5] text-white text-[18px] font-semibold hover:bg-[#0F55D8] disabled:opacity-50">
-                <Check className="w-6 h-6" /> {isReturn ? "Hoàn thành trả hàng" : d.kind === "DISPOSE" ? "Hoàn thành xuất hủy" : "Hoàn thành chuyển kho"}
+              <button
+                disabled={pending}
+                onClick={() => submit(true)}
+                className="inline-flex items-center justify-center gap-2 h-12 sm:h-14 px-5 sm:px-7 rounded-xl bg-[#1565F5] text-white text-base sm:text-[18px] font-semibold hover:bg-[#0F55D8] disabled:opacity-50 w-full sm:w-auto"
+              >
+                <Check className="w-5 h-5 sm:w-6 sm:h-6" />{" "}
+                {isReturn ? "Hoàn thành trả hàng" : d.kind === "DISPOSE" ? "Hoàn thành xuất hủy" : "Hoàn thành chuyển kho"}
               </button>
             </>
           )}
         </>
       }
     >
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 items-end">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4 items-end">
         {isReturn ? (
           <>
             <FieldBox label="Khách hàng" required icon={<User className="w-5 h-5" fill="currentColor" />}>
-              <select disabled={readOnly} className={panelInput + " pl-12 pr-3"} value={d.partnerId} onChange={(e) => setD({ ...d, partnerId: e.target.value })}>
+              <select
+                disabled={readOnly}
+                className={panelInput + " pl-11 sm:pl-12 pr-3"}
+                value={d.partnerId}
+                onChange={(e) => setD({ ...d, partnerId: e.target.value })}
+              >
                 <option value="">— Chọn khách hàng —</option>
                 {customers.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
                 ))}
               </select>
             </FieldBox>
             <FieldBox label="Ngày trả hàng" icon={<CalendarDays className="w-5 h-5" />}>
-              <input type="datetime-local" disabled={readOnly} className={panelInput + " pl-12 pr-3"} value={d.date} onChange={(e) => setD({ ...d, date: e.target.value })} />
+              <input
+                type="datetime-local"
+                disabled={readOnly}
+                className={panelInput + " pl-11 sm:pl-12 pr-3"}
+                value={d.date}
+                onChange={(e) => setD({ ...d, date: e.target.value })}
+              />
             </FieldBox>
             <FieldBox label="Tình trạng hàng">
-              <select disabled={readOnly} className={panelInput + " px-4"} value={d.condition} onChange={(e) => setD({ ...d, condition: e.target.value as "GOOD" | "DAMAGED" })}>
+              <select
+                disabled={readOnly}
+                className={panelInput + " px-4"}
+                value={d.condition}
+                onChange={(e) => setD({ ...d, condition: e.target.value as "GOOD" | "DAMAGED" })}
+              >
                 <option value="GOOD">Hàng nguyên vẹn</option>
                 <option value="DAMAGED">Hàng lỗi</option>
               </select>
@@ -143,31 +185,67 @@ export function SlipPanel({
         ) : (
           <>
             <FieldBox label={d.kind === "DISPOSE" ? "Xuất hủy từ vị trí" : "Từ vị trí"} required>
-              <select disabled={readOnly} className={panelInput + " px-4"} value={d.fromLocationId} onChange={(e) => setD({ ...d, fromLocationId: e.target.value, lines: d.lines.map((l) => ({ ...l, locationId: e.target.value })) })}>
+              <select
+                disabled={readOnly}
+                className={panelInput + " px-4"}
+                value={d.fromLocationId}
+                onChange={(e) =>
+                  setD({
+                    ...d,
+                    fromLocationId: e.target.value,
+                    lines: d.lines.map((l) => ({ ...l, locationId: e.target.value })),
+                  })
+                }
+              >
                 {sourceOpts.map((l) => (
-                  <option key={l.id} value={l.id}>{l.name}</option>
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
                 ))}
               </select>
             </FieldBox>
             {d.kind === "TRANSFER" ? (
               <FieldBox label="Đến vị trí" required>
-                <select disabled={readOnly} className={panelInput + " px-4"} value={d.toLocationId} onChange={(e) => setD({ ...d, toLocationId: e.target.value })}>
+                <select
+                  disabled={readOnly}
+                  className={panelInput + " px-4"}
+                  value={d.toLocationId}
+                  onChange={(e) => setD({ ...d, toLocationId: e.target.value })}
+                >
                   <option value="">— Chọn vị trí đích —</option>
                   {targetOpts.map((l) => (
-                    <option key={l.id} value={l.id}>{l.name}</option>
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
                   ))}
                 </select>
               </FieldBox>
             ) : (
               <FieldBox label="Ngày chứng từ" icon={<CalendarDays className="w-5 h-5" />}>
-                <input type="datetime-local" disabled={readOnly} className={panelInput + " pl-12 pr-3"} value={d.date} onChange={(e) => setD({ ...d, date: e.target.value })} />
+                <input
+                  type="datetime-local"
+                  disabled={readOnly}
+                  className={panelInput + " pl-11 sm:pl-12 pr-3"}
+                  value={d.date}
+                  onChange={(e) => setD({ ...d, date: e.target.value })}
+                />
               </FieldBox>
             )}
-            <ScanBox catalog={catalog} disabled={readOnly} onPick={(it) => setD((s) => ({ ...s, lines: addOrIncrement(s.lines, it).map(withSource) }))} />
+            <ScanBox
+              catalog={catalog}
+              disabled={readOnly}
+              onPick={(it) => setD((s) => ({ ...s, lines: addOrIncrement(s.lines, it).map(withSource) }))}
+            />
           </>
         )}
         <FieldBox label={d.kind === "DISPOSE" ? "Lý do / ghi chú" : "Ghi chú"}>
-          <input disabled={readOnly} className={panelInput + " px-4"} placeholder="Nhập ghi chú (nếu có)..." value={d.note} onChange={(e) => setD({ ...d, note: e.target.value })} />
+          <input
+            disabled={readOnly}
+            className={panelInput + " px-4"}
+            placeholder="Nhập ghi chú (nếu có)..."
+            value={d.note}
+            onChange={(e) => setD({ ...d, note: e.target.value })}
+          />
         </FieldBox>
       </div>
       <LinesEditor

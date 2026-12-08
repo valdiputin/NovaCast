@@ -82,7 +82,7 @@ async function OverviewTab({ storeId }: { storeId: string }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         <WaveCard icon={<Database className="w-9 h-9" />} tile="bg-blue-50 text-[#1565F5]" wave="#DBEAFE" label="Tổng giá trị tồn kho" value={`${value.toLocaleString("vi-VN")} ₫`} sub={<Change value={pctChange(value, valueWeekAgo)} suffix="so với tuần trước" />} />
         <WaveCard icon={<AlertTriangle className="w-9 h-9 text-white" fill="#E5252A" />} tile="bg-rose-50" wave="#FFE4E6" label="Số mã hàng dưới định mức" value={<span className="text-[#E5252A]">{below.length}</span>} sub={<span className="text-[#E5252A] font-medium">Cần đặt mua gấp</span>} href="/warehouse/items?status=low" />
         <WaveCard icon={<PackageCheck className="w-9 h-9" />} tile="bg-emerald-50 text-emerald-600" wave="#DCFCE7" label="Phiếu Nhập kho trong ngày" value={recToday} sub={<Change value={pctChange(recToday, recY)} suffix="so với hôm qua" />} href="/warehouse/receipts" />
@@ -104,7 +104,7 @@ async function OverviewTab({ storeId }: { storeId: string }) {
           >
             Cảnh báo tồn kho
           </CardTitle>
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[480px]">
             <thead className="bg-[#F1F5FD]">
               <tr>
                 <th className={TH + " rounded-l-xl"}>Nguyên vật liệu</th>
@@ -137,7 +137,7 @@ async function OverviewTab({ storeId }: { storeId: string }) {
                 </tr>
               )}
             </tbody>
-          </table>
+          </table></div>
         </Card>
       </div>
     </>
@@ -171,7 +171,7 @@ async function ActivityTab({ storeId }: { storeId: string }) {
   const MSG_COLORS = ["text-[#E5252A]", "text-orange-500", "text-[#1565F5]", "text-emerald-600", "text-slate-600"];
   return (
     <>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         <SimpleStat icon={<Box className="w-9 h-9" />} tile="bg-blue-50 text-[#1565F5]" value={materials.length} label="Danh mục hàng hóa" />
         <SimpleStat icon={<Package className="w-9 h-9" />} tile="bg-emerald-50 text-emerald-600" value={stock.toLocaleString("vi-VN")} label="Tồn kho hiện tại" />
         <SimpleStat icon={<AlertTriangle className="w-9 h-9 text-white" fill="#F59E0B" />} tile="bg-amber-50" value={low} label="Sắp hết hàng" />

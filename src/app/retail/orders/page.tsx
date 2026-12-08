@@ -35,11 +35,11 @@ export default async function RetailOrdersPage({ searchParams }: { searchParams:
       <PageBody>
         <Card className="p-5">
           <div className="flex flex-wrap gap-3 mb-4">
-            <SearchBox placeholder="Tìm theo mã đơn, tên khách..." value={sp.q} className="w-[380px] [&_input]:h-12" />
+            <SearchBox placeholder="Tìm theo mã đơn, tên khách..." value={sp.q} className="w-full sm:w-[380px] [&_input]:h-12" />
             <RangeSelect param="status" value={sp.status} placeholder="Tất cả trạng thái" options={Object.entries(ORDER_STATUS).map(([v, s]) => ({ value: v, label: s.label }))} />
             <RangeSelect param="range" value={range} icon options={[{ value: "today", label: "Hôm nay" }, ...RANGE_OPTIONS.filter((o) => o.value !== "today")]} />
           </div>
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[680px]">
             <thead className="bg-[#F1F5FD]">
               <tr>
                 <th className={TH + " rounded-l-xl"}>Mã đơn</th>
@@ -69,8 +69,8 @@ export default async function RetailOrdersPage({ searchParams }: { searchParams:
                 </tr>
               )}
             </tbody>
-          </table>
-          <div className="flex items-center justify-between mt-4">
+          </table></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
             <span className="text-slate-500">{total.toLocaleString("vi-VN")} đơn hàng</span>
             <Pagination page={page} totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))} hrefFor={(p) => withParams("/retail/orders", params, { page: p })} />
           </div>

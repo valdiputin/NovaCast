@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, ChevronDown, User } from "lucide-react";
+import { Bell, ChevronDown, Menu, User } from "lucide-react";
 import { useShell } from "../shell/ShellContext";
 import { formatDateTime } from "@/lib/format";
 import { markAllNotificationsReadAction, markNotificationReadAction } from "@/app/actions/notifications";
@@ -38,7 +38,7 @@ export function Header({ title, subtitle, actions, variant }: HeaderProps) {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
-  const accountHref = `/${shell?.module ?? "food"}/account`;
+  const accountHref = `/${shell?.module ?? "retail"}/account`;
   const name = shell?.userName ?? "admin";
   const unread = shell?.unread ?? 0;
 
@@ -64,13 +64,26 @@ export function Header({ title, subtitle, actions, variant }: HeaderProps) {
   }
 
   return (
-    <header className="h-[88px] bg-white/80 backdrop-blur border-b border-slate-100 px-7 flex items-center justify-between sticky top-0 z-30">
-      <div>
-        <h1 className="text-[28px] font-bold text-[#1E293B] tracking-tight leading-tight">{title}</h1>
-        {subtitle && <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>}
+    <header className="min-h-[68px] sm:min-h-[88px] bg-white/90 backdrop-blur border-b border-slate-100 px-4 sm:px-7 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={() => shell?.setSidebarOpen(true)}
+          className="lg:hidden p-2 -ml-1 rounded-xl text-[#1E293B] hover:bg-slate-100 shrink-0"
+          aria-label="Mở menu điều hướng"
+        >
+          <Menu className="w-6 h-6" />
+        </button>
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-[26px] lg:text-[28px] font-bold text-[#1E293B] tracking-tight leading-tight truncate">
+            {title}
+          </h1>
+          {subtitle && <p className="text-xs sm:text-sm text-slate-400 mt-0.5 truncate">{subtitle}</p>}
+        </div>
       </div>
-      <div className="flex items-center gap-5" ref={ref}>
-        {actions}
+
+      <div className="flex items-center gap-3 sm:gap-5 ml-auto" ref={ref}>
+        {actions && <div className="hidden sm:block">{actions}</div>}
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -87,22 +100,22 @@ export function Header({ title, subtitle, actions, variant }: HeaderProps) {
 
         {v === "bell" ? (
           <Link href={accountHref} className="flex items-center gap-1.5">
-            <span className="w-12 h-12 rounded-full bg-[#1D4ED8] text-white text-xl font-semibold flex items-center justify-center">
+            <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#1D4ED8] text-white text-lg sm:text-xl font-semibold flex items-center justify-center">
               {name.charAt(0).toUpperCase()}
             </span>
-            <ChevronDown className="w-5 h-5 text-slate-500" />
+            <ChevronDown className="w-5 h-5 text-slate-500 hidden sm:block" />
           </Link>
         ) : (
-          <Link href={accountHref} className="flex items-center gap-3" title="Tài khoản">
-            <span className="text-[17px] text-[#1E293B]">{name}</span>
-            <span className="w-12 h-12 rounded-full bg-[#E5323B] flex items-center justify-center overflow-hidden">
-              <User className="w-8 h-8 text-white translate-y-1.5" fill="currentColor" />
+          <Link href={accountHref} className="flex items-center gap-2.5 sm:gap-3" title="Tài khoản">
+            <span className="hidden sm:inline text-[17px] text-[#1E293B]">{name}</span>
+            <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#E5323B] flex items-center justify-center overflow-hidden">
+              <User className="w-7 h-7 sm:w-8 sm:h-8 text-white translate-y-1.5" fill="currentColor" />
             </span>
           </Link>
         )}
 
         {open && (
-          <div className="absolute right-7 top-[76px] w-96 max-h-[420px] overflow-y-auto bg-white rounded-xl shadow-xl border border-slate-100">
+          <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-7 top-[68px] sm:top-[76px] sm:w-96 max-h-[75dvh] sm:max-h-[420px] overflow-y-auto bg-white rounded-xl shadow-xl border border-slate-100 z-50">
             <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
               <span className="font-semibold text-slate-800">Thông báo ({unread} chưa đọc)</span>
               {unread > 0 && (
@@ -147,6 +160,8 @@ export function Header({ title, subtitle, actions, variant }: HeaderProps) {
           </div>
         )}
       </div>
+
+      {actions && <div className="w-full sm:hidden">{actions}</div>}
     </header>
   );
 }

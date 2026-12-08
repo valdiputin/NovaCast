@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Box, ConciergeBell, ShoppingCart, Star, PieChart, User, Home, Boxes, Ticket, Undo2, ClipboardCheck,
-  Download, Upload, ChevronDown, LogOut, ArrowLeftRight, UserCircle2,
+  Download, Upload, ChevronDown, LogOut, ArrowLeftRight, UserCircle2, X,
 } from "lucide-react";
 import { cn } from "../ui/common";
 import { LogoMark, LogoText } from "../shell/Logo";
@@ -23,7 +23,6 @@ interface NavItem {
 
 const ic = "w-6 h-6";
 const NAV: Record<ModuleType, NavItem[]> = {
-  // Thứ tự theo ảnh "NovaCast Vietnamese Dashboard Overview"
   food: [
     { label: "Nguyên liệu", href: "/food/categories", icon: <Box className={ic} /> },
     { label: "Sản phẩm", href: "/food/products", icon: <ConciergeBell className={ic} /> },
@@ -56,6 +55,8 @@ export function Sidebar({ moduleType }: { moduleType: ModuleType }) {
   const shell = useShell();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const mobileOpen = shell?.sidebarOpen ?? false;
+  const closeMobile = () => shell?.setSidebarOpen(false);
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -65,12 +66,22 @@ export function Sidebar({ moduleType }: { moduleType: ModuleType }) {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
-  return (
-    <aside className="w-[260px] bg-[#16213E] text-white flex flex-col shrink-0 h-screen sticky top-0 select-none">
-      <Link href={`/${moduleType}`} className="h-[88px] flex items-center gap-3 px-6 border-b border-white/10">
-        <LogoMark className="w-12 h-10" cart={false} />
-        <LogoText className="text-[26px]" />
-      </Link>
+  const content = (
+    <>
+      <div className="h-[72px] lg:h-[88px] flex items-center justify-between px-5 lg:px-6 border-b border-white/10">
+        <Link href={`/${moduleType}`} onClick={closeMobile} className="flex items-center gap-3">
+          <LogoMark className="w-11 h-9 lg:w-12 lg:h-10" cart={false} />
+          <LogoText className="text-[24px] lg:text-[26px]" />
+        </Link>
+        <button
+          type="button"
+          onClick={closeMobile}
+          className="lg:hidden p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10"
+          aria-label="Đóng menu"
+        >
+          <X className="w-6 h-6" />
+        </button>
+      </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
         {NAV[moduleType].map((item) => {
@@ -79,8 +90,9 @@ export function Sidebar({ moduleType }: { moduleType: ModuleType }) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={closeMobile}
               className={cn(
-                "flex items-center gap-4 px-4 py-3 rounded-xl text-[17px] leading-snug transition-colors",
+                "flex items-center gap-4 px-4 py-3 rounded-xl text-[16px] lg:text-[17px] leading-snug transition-colors",
                 active ? "bg-[#1565F5] text-white font-semibold shadow-lg shadow-blue-900/30" : "text-slate-100 hover:bg-white/10"
               )}
             >
@@ -98,25 +110,25 @@ export function Sidebar({ moduleType }: { moduleType: ModuleType }) {
               <div className="font-semibold text-slate-800">{shell?.userName ?? "admin"}</div>
               <div className="text-xs text-slate-400">{shell?.roleLabel} · {shell?.storeName}</div>
             </div>
-            <Link href={`/${moduleType}/account`} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
+            <Link href={`/${moduleType}/account`} onClick={closeMobile} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
               <UserCircle2 className="w-4 h-4" /> Tài khoản
             </Link>
             {moduleType === "retail" && (
               <>
-                <Link href="/retail/orders" className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
+                <Link href="/retail/orders" onClick={closeMobile} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
                   <ShoppingCart className="w-4 h-4" /> Đơn hàng
                 </Link>
-                <Link href="/retail/partners" className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
+                <Link href="/retail/partners" onClick={closeMobile} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
                   <User className="w-4 h-4" /> Nhà cung cấp & Khách hàng
                 </Link>
               </>
             )}
             {moduleType === "warehouse" && (
-              <Link href="/warehouse/partners" className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
+              <Link href="/warehouse/partners" onClick={closeMobile} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
                 <User className="w-4 h-4" /> Nhà cung cấp
               </Link>
             )}
-            <Link href="/stores" className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
+            <Link href="/stores" onClick={closeMobile} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
               <ArrowLeftRight className="w-4 h-4" /> Về trang chủ (đổi loại hình)
             </Link>
             <form action={logoutAction}>
@@ -127,15 +139,31 @@ export function Sidebar({ moduleType }: { moduleType: ModuleType }) {
           </div>
         )}
         <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-white/5">
-          <span className="flex items-center gap-3">
-            <span className="w-11 h-11 rounded-full bg-[#2B6BE6] flex items-center justify-center overflow-hidden">
+          <span className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-[#2B6BE6] flex items-center justify-center overflow-hidden shrink-0">
               <User className="w-7 h-7 text-white translate-y-1" fill="currentColor" />
             </span>
-            <span className="text-[17px]">{shell?.userName ?? "admin"}</span>
+            <span className="text-[16px] lg:text-[17px] truncate">{shell?.userName ?? "admin"}</span>
           </span>
-          <ChevronDown className={cn("w-5 h-5 transition-transform", open && "rotate-180")} />
+          <ChevronDown className={cn("w-5 h-5 shrink-0 transition-transform", open && "rotate-180")} />
         </button>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      <aside className="hidden lg:flex w-[260px] bg-[#16213E] text-white flex-col shrink-0 h-screen sticky top-0 select-none">
+        {content}
+      </aside>
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]" onClick={closeMobile} />
+          <aside className="relative z-10 w-[270px] max-w-[82vw] bg-[#16213E] text-white flex flex-col h-full shadow-2xl select-none">
+            {content}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

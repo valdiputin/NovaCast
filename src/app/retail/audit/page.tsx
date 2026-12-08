@@ -54,7 +54,7 @@ export default async function RetailAuditPage() {
       <PageBody>
         <div className="grid grid-cols-1 2xl:grid-cols-[1fr_380px] xl:grid-cols-[1fr_360px] gap-5 items-start">
           <div className="space-y-5 min-w-0">
-            <div className="grid grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
               <KpiStat icon={<Box className="w-9 h-9" />} tileClass="bg-blue-50 text-[#1565F5]" value={value.toLocaleString("vi-VN")} label="Tổng giá trị tồn kho (VNĐ)" />
               <KpiStat icon={<AlertTriangle className="w-9 h-9 text-white" fill="#F59E0B" />} tileClass="bg-amber-50" value={low.count} label="Mã hàng sắp hết" href="/retail/products?stock=low" />
               <KpiStat
@@ -74,7 +74,7 @@ export default async function RetailAuditPage() {
               autoRefresh
             />
           </div>
-          <aside className="sticky top-[100px]">
+          <aside className="hidden xl:block sticky top-[100px]">
             <div className="rounded-[40px] bg-[#0F1A33] p-3 shadow-2xl">
               <iframe src="/m/audit" title="Màn quét điện thoại" allow="camera" className="w-full h-[780px] rounded-[30px] bg-white" />
             </div>

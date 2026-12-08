@@ -63,7 +63,7 @@ export default async function RetailReceivingPage({ searchParams }: { searchPara
           createLabel="Tạo phiếu nhập hàng"
         />
         <Card className="overflow-hidden">
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[780px]">
             <thead className="bg-[#F1F5FD]">
               <tr>
                 <th className={TH + " w-14 text-center"}><input type="checkbox" className="w-5 h-5" aria-label="Chọn tất cả" /></th>
@@ -105,8 +105,8 @@ export default async function RetailReceivingPage({ searchParams }: { searchPara
                 </tr>
               )}
             </tbody>
-          </table>
-          <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100">
+          </table></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-slate-100">
             <span className="text-[17px] font-semibold text-[#1E293B]">
               Hiển thị {total ? (page - 1) * PAGE_SIZE + 1 : 0} - {Math.min(page * PAGE_SIZE, total)} trong {total} phiếu
             </span>

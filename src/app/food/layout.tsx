@@ -1,5 +1,5 @@
-import { ModuleShell } from "@/components/shell/ModuleShell";
+import { redirect } from "next/navigation";
 
-export default function FoodLayout({ children }: { children: React.ReactNode }) {
-  return <ModuleShell module="food">{children}</ModuleShell>;
+export default function FoodLayout() {
+  redirect("/stores");
 }

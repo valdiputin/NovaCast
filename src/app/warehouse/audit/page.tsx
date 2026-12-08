@@ -44,7 +44,7 @@ export default async function WarehouseAuditPage() {
     <div className="flex-1 flex flex-col">
       <Header title="Kiểm kê & Tồn kho" />
       <PageBody>
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
           <KpiStat icon={<Box className="w-9 h-9" />} tileClass="bg-blue-50 text-[#1565F5]" value={value.toLocaleString("vi-VN")} label="Tổng giá trị tồn kho (VNĐ)" />
           <KpiStat icon={<AlertTriangle className="w-9 h-9 text-white" fill="#F59E0B" />} tileClass="bg-amber-50" value={low} label="Mặt hàng sắp hết" href="/warehouse/items?status=low" />
           <KpiStat icon={<CheckCircle2 className="w-9 h-9 text-white" fill="#16A34A" />} tileClass="bg-emerald-50" value={drafts} label="Phiên kiểm kê đang thực hiện" />

@@ -35,12 +35,12 @@ export default async function RetailVoucherPage({ searchParams }: { searchParams
         <Card className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
             <h2 className="text-[26px] font-bold text-[#0F1E4A]">Quản lý sản phẩm</h2>
-            <div className="flex items-center gap-4">
-              <SearchBox placeholder="Tìm kiếm sản phẩm..." value={sp.q} className="w-[340px] [&_input]:h-14 [&_input]:text-[17px]" />
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 w-full sm:w-auto">
+              <SearchBox placeholder="Tìm kiếm sản phẩm..." value={sp.q} className="w-full sm:w-[340px] [&_input]:h-12 sm:[&_input]:h-14 [&_input]:text-base sm:[&_input]:text-[17px]" />
               <ProductEditor categories={categories} />
             </div>
           </div>
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[780px]">
             <thead className="bg-[#F1F5FD]">
               <tr>
                 <th className={TH + " text-[17px] rounded-l-xl"}>Ảnh</th>
@@ -94,8 +94,8 @@ export default async function RetailVoucherPage({ searchParams }: { searchParams
                 );
               })}
             </tbody>
-          </table>
-          <div className="flex items-center justify-between mt-4">
+          </table></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
             <Pagination page={page} totalPages={Math.max(1, Math.ceil(total / size))} hrefFor={(n) => withParams("/retail/vouchers", { q: sp.q, size: sp.size }, { page: n })} />
             <div className="flex items-center gap-3 text-[17px] text-[#1E293B]">
               Hiển thị

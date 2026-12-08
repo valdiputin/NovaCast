@@ -38,17 +38,17 @@ export function Pill({ label, tone, mode = "icon", className }: { label: string;
 // Khung trang & card
 // ---------------------------------------------------------------------------
 export function PageBody({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <main className={cn("p-6 xl:p-7 space-y-5", className)}>{children}</main>;
+  return <main className={cn("p-3.5 sm:p-6 xl:p-7 space-y-4 sm:space-y-5 min-w-0", className)}>{children}</main>;
 }
 
 export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <section className={cn("bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(15,23,42,0.04)]", className)}>{children}</section>;
+  return <section className={cn("bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(15,23,42,0.04)] min-w-0", className)}>{children}</section>;
 }
 
 export function CardTitle({ icon, children, right }: { icon?: React.ReactNode; children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 mb-4">
-      <h2 className="flex items-center gap-2.5 text-lg font-bold text-[#1E293B]">
+    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <h2 className="flex items-center gap-2.5 text-base sm:text-lg font-bold text-[#1E293B]">
         {icon}
         {children}
       </h2>
@@ -80,20 +80,20 @@ export function pctChange(now: number, before: number): number | null {
 }
 
 export function IconTile({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shrink-0", className)}>{children}</div>;
+  return <div className={cn("w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0", className)}>{children}</div>;
 }
 
 /** KPI kiểu đồ ăn: icon trái, số lớn, nhãn dưới, % thay đổi dạng pill góc phải */
 export function KpiPill({ icon, tileClass, value, label, change }: { icon: React.ReactNode; tileClass: string; value: string; label: string; change: number | null }) {
   return (
-    <Card className="p-5 flex items-center gap-4 relative">
+    <Card className="p-4 sm:p-5 flex items-center gap-3.5 sm:gap-4 relative">
       <IconTile className={tileClass}>{icon}</IconTile>
       <div className="min-w-0 flex-1">
         <div className="text-base sm:text-lg xl:text-xl tabular-nums break-words font-bold text-[#1E293B] leading-tight">{value}</div>
-        <div className="text-sm text-slate-500 mt-1">{label}</div>
+        <div className="text-xs sm:text-sm text-slate-500 mt-1">{label}</div>
       </div>
       {change !== null && (
-        <span className={cn("absolute top-4 right-4 px-2.5 py-1 rounded-full text-xs font-semibold", change >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600")}>
+        <span className={cn("absolute top-3.5 right-3.5 sm:top-4 sm:right-4 px-2.5 py-1 rounded-full text-xs font-semibold", change >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600")}>
           {change >= 0 ? "↑ +" : "↓ "}
           {change.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%
         </span>
@@ -107,11 +107,11 @@ export function KpiStat({
   icon, tileClass, value, label, sub, className, href,
 }: { icon: React.ReactNode; tileClass: string; value: React.ReactNode; label: React.ReactNode; sub?: React.ReactNode; className?: string; href?: string }) {
   const body = (
-    <Card className={cn("p-5 flex items-center gap-4 h-full", href && "hover:border-blue-200 hover:shadow-md transition", className)}>
+    <Card className={cn("p-4 sm:p-5 flex items-center gap-3.5 sm:gap-4 h-full", href && "hover:border-blue-200 hover:shadow-md transition", className)}>
       <IconTile className={tileClass}>{icon}</IconTile>
       <div className="min-w-0 flex-1">
         <div className="text-base sm:text-lg xl:text-xl tabular-nums break-words font-bold text-[#1E293B] leading-tight">{value}</div>
-        <div className="text-sm text-slate-500 mt-0.5">{label}</div>
+        <div className="text-xs sm:text-sm text-slate-500 mt-0.5">{label}</div>
         {sub && <div className="mt-1.5">{sub}</div>}
       </div>
     </Card>
@@ -123,7 +123,6 @@ export function KpiStat({
 // Bảng & phân trang
 // ---------------------------------------------------------------------------
 export const TH = "px-4 py-3.5 text-left text-[14px] font-semibold text-[#1E293B] whitespace-nowrap";
-// Ô bảng: không đặt cỡ chữ/màu ở đây (tránh xung đột class) — đặt ở <tbody> hoặc từng ô
 export const TD = "px-4 py-3 align-middle";
 export const THEAD = "bg-[#F1F5FD]";
 
@@ -143,7 +142,7 @@ export function Pagination({ page, totalPages, hrefFor }: { page: number; totalP
   }
   const btn = "w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-600 hover:bg-slate-50";
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       {page > 1 ? <Link className={btn} href={hrefFor(page - 1)} aria-label="Trang trước"><ChevronLeft className="w-4 h-4" /></Link> : <span className={cn(btn, "text-slate-300")}><ChevronLeft className="w-4 h-4" /></span>}
       {pages.map((p, i) =>
         p === "…" ? (

@@ -83,13 +83,13 @@ export default async function RetailReturnsPage({ searchParams }: { searchParams
         />
         <Card className="p-4">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <SearchBox placeholder={tab === "return" ? "Tìm kiếm mã phiếu, tên khách hàng..." : "Tìm kiếm mã phiếu..."} value={sp.q} className="w-[500px] [&_input]:h-[52px] [&_input]:text-[17px]" />
-            <RangeSelect param="range" value={range} icon options={RANGE_OPTIONS} className="h-[52px] min-w-[240px]" />
-            <Link href={withParams("/retail/returns", params, { new: 1 })} scroll={false} className="ml-auto inline-flex items-center gap-2.5 h-[52px] px-6 rounded-xl bg-[#1565F5] text-white text-[17px] font-semibold hover:bg-[#0F55D8]">
+            <SearchBox placeholder={tab === "return" ? "Tìm kiếm mã phiếu, tên khách hàng..." : "Tìm kiếm mã phiếu..."} value={sp.q} className="w-full sm:flex-1 sm:max-w-[500px] [&_input]:h-12 sm:[&_input]:h-[52px] [&_input]:text-base sm:[&_input]:text-[17px]" />
+            <RangeSelect param="range" value={range} icon options={RANGE_OPTIONS} className="h-12 sm:h-[52px] w-full sm:w-auto sm:min-w-[220px]" />
+            <Link href={withParams("/retail/returns", params, { new: 1 })} scroll={false} className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2.5 h-12 sm:h-[52px] px-5 sm:px-6 rounded-xl bg-[#1565F5] text-white text-base sm:text-[17px] font-semibold hover:bg-[#0F55D8]">
               <Plus className="w-6 h-6" /> {CREATE_LABEL[kind]}
             </Link>
           </div>
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[780px]">
             <thead className="bg-[#F1F5FD]">
               <tr>
                 <th className={TH + " w-14 text-center rounded-l-xl"}><input type="checkbox" className="w-5 h-5" aria-label="Chọn tất cả" /></th>
@@ -133,8 +133,8 @@ export default async function RetailReturnsPage({ searchParams }: { searchParams
                 </tr>
               )}
             </tbody>
-          </table>
-          <div className="flex items-center justify-between px-2 pt-3">
+          </table></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-3">
             <span className="text-[17px] font-semibold text-[#1E293B]">
               Hiển thị {total ? (page - 1) * PAGE_SIZE + 1 : 0} - {Math.min(page * PAGE_SIZE, total)} trong {total} phiếu
             </span>

@@ -95,14 +95,14 @@ export default async function RetailProductsPage({ searchParams }: { searchParam
       <PageBody>
         <Card className="p-5">
           <div className="flex flex-wrap items-center gap-4 mb-5">
-            <SearchBox placeholder="Tìm kiếm sản phẩm, mã SKU, mã vạch..." value={sp.q} className="flex-1 min-w-[320px] [&_input]:h-14 [&_input]:text-[17px]" />
-            <RangeSelect param="range" value={range} icon className="h-14 min-w-[260px]" options={[{ value: "all", label: "Tất cả thời gian" }, { value: "7d", label: "7 ngày gần nhất" }, { value: "30d", label: "30 ngày gần nhất" }]} />
-            <RangeSelect param="cat" value={sp.cat} placeholder="Tất cả loại hàng" className="h-14 min-w-[260px]" options={categories.map((c) => ({ value: c.id, label: c.name }))} />
+            <SearchBox placeholder="Tìm kiếm sản phẩm, mã SKU, mã vạch..." value={sp.q} className="w-full sm:flex-1 sm:min-w-[240px] [&_input]:h-12 sm:[&_input]:h-14 [&_input]:text-base sm:[&_input]:text-[17px]" />
+            <RangeSelect param="range" value={range} icon className="h-12 sm:h-14 w-full sm:w-auto sm:min-w-[220px]" options={[{ value: "all", label: "Tất cả thời gian" }, { value: "7d", label: "7 ngày gần nhất" }, { value: "30d", label: "30 ngày gần nhất" }]} />
+            <RangeSelect param="cat" value={sp.cat} placeholder="Tất cả loại hàng" className="h-12 sm:h-14 w-full sm:w-auto sm:min-w-[220px]" options={categories.map((c) => ({ value: c.id, label: c.name }))} />
             <ProductEditor categories={categories} />
           </div>
           {sp.stock === "low" && <div className="mb-3 text-sm font-semibold text-amber-600">Đang lọc: sản phẩm có biến thể sắp hết / hết hàng</div>}
           <ProductTable rows={pageRows} categories={categories} sortHref={withParams("/retail/products", params, { sort: sp.sort === "name" ? "-name" : "name", page: undefined })} />
-          <div className="flex items-center justify-between mt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mt-5">
             <Pagination page={page} totalPages={Math.max(1, Math.ceil(total / size))} hrefFor={(p) => withParams("/retail/products", params, { page: p })} />
             <div className="flex items-center gap-3 text-[17px] text-[#1E293B]">
               Hiển thị

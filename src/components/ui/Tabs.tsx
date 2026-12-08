@@ -11,7 +11,7 @@ export function LinkTabs({ tabs, active, size = "md" }: { tabs: { key: string; l
             key={t.key}
             href={t.href}
             className={cn(
-              "flex items-center gap-3 px-7 h-14 rounded-xl text-[19px] font-semibold transition",
+              "flex items-center gap-2.5 sm:gap-3 px-4 sm:px-7 h-12 sm:h-14 rounded-xl text-[15px] sm:text-[19px] font-semibold transition",
               t.key === active ? t.activeClass ?? "bg-[#1565F5] text-white shadow-lg shadow-blue-500/25" : "bg-[#E8EDF6] text-[#1E293B] hover:bg-[#DDE4F1]"
             )}
           >

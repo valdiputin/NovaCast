@@ -22,7 +22,7 @@ export function DocList({
 }: { rows: DocRow[]; total: number; page: number; size: number; base: string; params: Record<string, string | undefined>; printKind: "receipt" | "issue"; selectedId?: string }) {
   return (
     <Card className="overflow-hidden">
-      <table className="w-full">
+      <div className="overflow-x-auto"><table className="w-full min-w-[780px]">
         <thead className="bg-[#F1F5FD]">
           <tr className="[&>th]:text-[17px]">
             <th className={TH + " w-16 text-center"}><input type="checkbox" className="w-5 h-5" aria-label="Chọn tất cả" /></th>
@@ -73,8 +73,8 @@ export function DocList({
             </tr>
           )}
         </tbody>
-      </table>
-      <div className="flex items-center justify-between px-6 py-3.5 border-t border-slate-100">
+      </table></div>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-t border-slate-100">
         <span className="text-[17px] text-[#1E293B]">
           Hiển thị {total ? (page - 1) * size + 1 : 0} - {Math.min(page * size, total)} trong {total} phiếu
         </span>

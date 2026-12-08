@@ -24,36 +24,35 @@ export async function AccountView({ type }: { type: "FOOD" | "RETAIL" | "WAREHOU
   return (
     <div className="flex-1 flex flex-col">
       <Header title="Tài khoản" subtitle={store.name} />
-      <PageBody className="grid grid-cols-1 xl:grid-cols-2 gap-5 space-y-0">
-        <Card className="p-6 space-y-5">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-[#1D4ED8] text-white text-2xl font-bold flex items-center justify-center">
+      <PageBody className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-5 space-y-0">
+        <Card className="p-4 sm:p-6 space-y-5">
+          <div className="flex items-center gap-3.5 sm:gap-4">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#1D4ED8] text-white text-xl sm:text-2xl font-bold flex items-center justify-center shrink-0">
               {user?.fullName.charAt(0).toUpperCase()}
             </div>
-            <div>
-              <div className="text-xl font-bold text-slate-800">{user?.fullName}</div>
-              <div className="text-sm text-slate-500">SĐT: {user?.phone} · Email: {user?.email ?? "–"}</div>
-              <div className="mt-1 inline-block px-3 py-0.5 rounded-full bg-blue-50 text-blue-700 text-sm font-semibold">
+            <div className="min-w-0">
+              <div className="text-lg sm:text-xl font-bold text-slate-800 truncate">{user?.fullName}</div>
+              <div className="text-xs sm:text-sm text-slate-500 break-words">
+                SĐT: {user?.phone} · Email: {user?.email ?? "–"}
+              </div>
+              <div className="mt-1 inline-block px-3 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs sm:text-sm font-semibold">
                 {roleLabel(store.currentRole)} – {store.name}
               </div>
             </div>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-2.5 sm:gap-3">
             <Link href="/stores" className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-50">
               Đổi loại hình cửa hàng
             </Link>
             <form action={logoutAction}>
-              <button className="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 text-sm font-semibold hover:bg-rose-50">Đăng xuất</button>
+              <button className="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 text-sm font-semibold hover:bg-rose-50">
+                Đăng xuất
+              </button>
             </form>
           </div>
-          <StaffManager
-            storeId={store.id}
-            currentUserId={user?.id ?? ""}
-            currentRole={store.currentRole}
-            members={memberList}
-          />
+          <StaffManager storeId={store.id} currentUserId={user?.id ?? ""} currentRole={store.currentRole} members={memberList} />
         </Card>
-        <Card className="p-6">
+        <Card className="p-4 sm:p-6">
           <h3 className="font-bold text-slate-800 mb-4">Đổi mật khẩu</h3>
           <ChangePasswordForm />
         </Card>

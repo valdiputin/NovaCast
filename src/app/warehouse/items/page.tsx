@@ -46,13 +46,13 @@ export default async function WarehouseItemsPage({ searchParams }: { searchParam
       <Header title="Danh mục Vật tư & Thành phẩm" />
       <PageBody>
         <Card className="p-4 flex flex-wrap items-center gap-4">
-          <SearchBox placeholder="Tìm kiếm theo mã SKU, tên vật tư..." value={sp.q} className="flex-1 min-w-[320px] [&_input]:h-[60px] [&_input]:text-[18px]" />
-          <RangeSelect param="type" value={sp.type} placeholder="Tất cả loại" className="h-[60px] min-w-[200px] text-[18px]" options={Object.entries(MATERIAL_TYPE).map(([v, t]) => ({ value: v, label: t.label }))} />
-          <RangeSelect param="status" value={sp.status} placeholder="Tất cả trạng thái" className="h-[60px] min-w-[260px] text-[18px]" options={[{ value: "ok", label: "Đủ hàng" }, { value: "low", label: "Sắp hết / dưới định mức" }, { value: "out", label: "Hết hàng" }]} />
+          <SearchBox placeholder="Tìm kiếm theo mã SKU, tên vật tư..." value={sp.q} className="w-full sm:flex-1 sm:min-w-[240px] [&_input]:h-12 sm:[&_input]:h-[60px] [&_input]:text-base sm:[&_input]:text-[18px]" />
+          <RangeSelect param="type" value={sp.type} placeholder="Tất cả loại" className="h-12 sm:h-[60px] w-full sm:w-auto sm:min-w-[190px] text-base sm:text-[18px]" options={Object.entries(MATERIAL_TYPE).map(([v, t]) => ({ value: v, label: t.label }))} />
+          <RangeSelect param="status" value={sp.status} placeholder="Tất cả trạng thái" className="h-12 sm:h-[60px] w-full sm:w-auto sm:min-w-[230px] text-base sm:text-[18px]" options={[{ value: "ok", label: "Đủ hàng" }, { value: "low", label: "Sắp hết / dưới định mức" }, { value: "out", label: "Hết hàng" }]} />
           <MaterialEditor bins={binNames} />
         </Card>
         <Card className="overflow-hidden">
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[820px]">
             <thead className="bg-[#F1F5FD]">
               <tr className="[&>th]:text-[17px]">
                 <th className={TH + " w-16 text-center"}><input type="checkbox" className="w-5 h-5" aria-label="Chọn tất cả" /></th>
@@ -107,8 +107,8 @@ export default async function WarehouseItemsPage({ searchParams }: { searchParam
                 </tr>
               )}
             </tbody>
-          </table>
-          <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100">
+          </table></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-slate-100">
             <span className="text-[18px] text-[#1E293B]">
               Hiển thị {total ? (page - 1) * size + 1 : 0} - {Math.min(page * size, total)} trong {total} mục
             </span>

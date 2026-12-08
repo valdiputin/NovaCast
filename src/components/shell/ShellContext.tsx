@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 
 export interface ShellNotification {
   id: string;
@@ -21,10 +21,16 @@ export interface ShellData {
   notifications: ShellNotification[];
 }
 
-const Ctx = createContext<ShellData | null>(null);
+export interface ShellContextValue extends ShellData {
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+}
+
+const Ctx = createContext<ShellContextValue | null>(null);
 
 export function ShellProvider({ value, children }: { value: ShellData; children: React.ReactNode }) {
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  return <Ctx.Provider value={{ ...value, sidebarOpen, setSidebarOpen }}>{children}</Ctx.Provider>;
 }
 
 export function useShell() {

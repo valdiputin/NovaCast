@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 import { redirect } from "next/navigation";
@@ -114,6 +113,10 @@ export async function getCurrentStore(requiredType?: "FOOD" | "RETAIL" | "WAREHO
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
+  if (requiredType === "FOOD") {
+    redirect("/stores");
+  }
+
   const cookieStore = await cookies();
   const storeId = cookieStore.get("novacast_current_store")?.value;
 
@@ -124,18 +127,18 @@ export async function getCurrentStore(requiredType?: "FOOD" | "RETAIL" | "WAREHO
     });
 
     if (member && member.store) {
-      if (requiredType && member.store.type !== requiredType) {
+      if (member.store.type === "FOOD" || (requiredType && member.store.type !== requiredType)) {
         redirect("/stores");
       }
       return { ...member.store, currentRole: member.role };
     }
   }
 
-  // Lấy store đầu tiên user thuộc về
+  // Lấy store đầu tiên user thuộc về (bỏ qua FOOD đã ẩn)
   const member = await prisma.storeMember.findFirst({
     where: {
       userId: user.id,
-      store: requiredType ? { type: requiredType } : undefined,
+      store: requiredType ? { type: requiredType } : { type: { not: "FOOD" } },
     },
     include: { store: true },
   });
