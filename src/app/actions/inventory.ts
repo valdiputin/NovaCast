@@ -614,3 +614,81 @@ export async function transferStockAction(input: z.infer<typeof transferSchema>)
     return { error: errorMessage(e, "Lỗi chuyển kho") };
   }
 }
+/**
+ * 9. Tăng / giảm nhanh số lượng tồn kho trực tiếp (+/-) trên danh sách sản phẩm
+ */
+const quickAdjustSchema = z.object({
+  variantId: z.string().min(1),
+  delta: z.number().int().refine((d) => d !== 0 && Math.abs(d) <= 1000, "Số lượng điều chỉnh không hợp lệ"),
+});
+
+export async function quickAdjustVariantStockAction(
+  input: z.infer<typeof quickAdjustSchema>
+): Promise<ActionResult<{ total: number; shelf: number; warehouse: number }>> {
+  try {
+    const store = await requireStore("RETAIL", Role.STAFF);
+    const parsed = quickAdjustSchema.safeParse(input);
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+
+    const { variantId, delta } = parsed.data;
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const variant = await tx.productVariant.findFirst({
+        where: { id: variantId, deletedAt: null, product: { storeId: store.id, deletedAt: null } },
+        select: { id: true, shelfQty: true, warehouseQty: true, costPrice: true },
+      });
+      if (!variant) throw new Error("Không tìm thấy biến thể sản phẩm");
+
+      // Chọn vị trí phù hợp: nếu giảm thì ưu tiên vị trí có hàng (Kệ trước, sau đó Kho); nếu tăng thì ưu tiên Kệ
+      let locId: string | null = null;
+      if (delta < 0) {
+        const level = await tx.stockLevel.findFirst({
+          where: {
+            storeId: store.id,
+            variantId,
+            quantity: { gte: -delta },
+            location: { kind: { in: [LocationKind.SHELF, LocationKind.WAREHOUSE] } },
+          },
+          orderBy: { quantity: "desc" },
+          select: { locationId: true },
+        });
+        if (!level) throw new Error("Không đủ tồn kho tại kệ/kho để giảm thêm");
+        locId = level.locationId;
+      } else {
+        const loc = await tx.stockLocation.findFirst({
+          where: { storeId: store.id, kind: { in: [LocationKind.SHELF, LocationKind.WAREHOUSE] } },
+          orderBy: [{ kind: "asc" }, { isDefault: "desc" }],
+          select: { id: true },
+        });
+        if (!loc) throw new Error("Cửa hàng chưa có vị trí Kệ/Kho");
+        locId = loc.id;
+      }
+
+      await InventoryService.recordAdjustment(tx, {
+        storeId: store.id,
+        variantId,
+        locationId: locId,
+        delta,
+        unitCost: variant.costPrice,
+        reason: delta > 0 ? `Điều chỉnh nhanh +${delta} trên danh sách SP` : `Điều chỉnh nhanh ${delta} trên danh sách SP`,
+      });
+
+      const after = await tx.productVariant.findUniqueOrThrow({
+        where: { id: variantId },
+        select: { shelfQty: true, warehouseQty: true },
+      });
+      return {
+        shelf: after.shelfQty,
+        warehouse: after.warehouseQty,
+        total: after.shelfQty + after.warehouseQty,
+      };
+    });
+
+    revalidatePath("/retail/products");
+    revalidatePath("/retail");
+    revalidatePath("/retail/pos");
+    return { success: true, ...updated };
+  } catch (e: unknown) {
+    return { error: errorMessage(e, "Lỗi điều chỉnh tồn kho nhanh") };
+  }
+}
