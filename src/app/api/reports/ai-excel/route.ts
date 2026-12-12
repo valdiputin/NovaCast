@@ -97,15 +97,14 @@ async function buildReportData(storeId: string, storeName: string, period: Perio
 
   for (const o of orders) {
     const m = o.createdAt.getMonth() + 1;
-    const rev = Number(o.totalAmount);
-    totalRevenue += rev;
-
     let orderCogs = 0;
+    let orderItemsRev = 0;
     for (const it of o.items) {
       const unitCost = it.variantId ? (variantCostMap.get(it.variantId) ?? 0) : 0;
       const itemCogs = unitCost * it.quantity;
       const itemRev = Number(it.totalPrice);
       orderCogs += itemCogs;
+      orderItemsRev += itemRev;
 
       const prodId = it.variantId ? variantToProductId.get(it.variantId) : undefined;
       if (prodId && productPerfMap.has(prodId)) {
@@ -116,6 +115,8 @@ async function buildReportData(storeId: string, storeName: string, period: Perio
         p.profit += itemRev - itemCogs;
       }
     }
+    const rev = o.items.length > 0 && orderItemsRev > 0 ? orderItemsRev : Number(o.totalAmount);
+    totalRevenue += rev;
     totalCogs += orderCogs;
 
     const bucket = monthlyMap.get(m);
@@ -186,39 +187,37 @@ async function buildReportData(storeId: string, storeName: string, period: Perio
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
     const prompt = `Bạn là chuyên gia phân tích tài chính bán lẻ. Dựa trên số liệu kỳ ${bounds.label} của cửa hàng "${storeName}": Doanh thu ${totalRevenue} VND, Vốn nhập ${totalImportCost} VND, Giá vốn bán ${totalCogs} VND, Lãi gộp ${grossProfit} VND (${grossMarginPct}%), Tổng đơn ${orders.length}, Top bán chạy: ${topSellers.map((p) => `${p.name} (${p.soldQty} sp)`).join(", ") || "chưa có"}, Hàng tồn chậm: ${slowItems.length} mã. Viết 2 câu khuyến nghị hành động ngắn gọn, cụ thể bằng tiếng Việt (không markdown).`;
-    const endpoints = geminiKey.startsWith("AQ.")
-      ? [
-          `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        ]
-      : [
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        ];
+    const url = geminiKey.startsWith("AQ.")
+      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`
+      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
 
-    for (const url of endpoints) {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 8000);
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }),
-          signal: controller.signal,
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          if (text) {
-            aiInsights.push(`Đề xuất AI mở rộng (Gemini 2.5 Flash): ${text}`);
-            break;
-          }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (text) {
+          aiInsights.push(`Đề xuất AI mở rộng (Gemini 2.5 Flash): ${text}`);
+        } else {
+          aiInsights.push(`Trạng thái Gemini 2.5 Flash: Phản hồi thành công nhưng không có nội dung đề xuất.`);
         }
-      } catch {
-        // Thử endpoint tiếp theo hoặc giữ phân tích nội bộ
+      } else {
+        aiInsights.push(`Trạng thái Gemini 2.5 Flash: Lỗi HTTP ${res.status} (${res.statusText || "Không xác định"}).`);
       }
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      aiInsights.push(`Trạng thái Gemini 2.5 Flash: Lỗi kết nối (${reason}).`);
     }
+  } else {
+    aiInsights.push(`Trạng thái Gemini 2.5 Flash: Không tìm thấy GEMINI_API_KEY trong biến môi trường.`);
   }
 
   return {
