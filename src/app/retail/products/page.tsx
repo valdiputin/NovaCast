@@ -89,13 +89,13 @@ export default async function RetailProductsPage({ searchParams }: { searchParam
   const soldMap = new Map(soldInRange?.map((s) => [s.variantId, s._sum.quantity ?? 0]));
 
   let rows: ProductRow[] = all
-    .map((p) => {
+    .flatMap<ProductRow>((p) => {
       const matchedVariants = p.variants.filter((v) => {
         const okColor = !selectedColor || (v.color?.trim() ?? "") === selectedColor;
         const okSize = !selectedSize || (v.size?.trim() ?? "") === selectedSize;
         return okColor && okSize;
       });
-      if ((selectedColor || selectedSize) && matchedVariants.length === 0) return null;
+      if ((selectedColor || selectedSize) && matchedVariants.length === 0) return []
 
       const activeVariants = selectedColor || selectedSize ? matchedVariants : p.variants;
       const shelf = activeVariants.reduce((s, v) => s + v.shelfQty, 0);
@@ -104,7 +104,7 @@ export default async function RetailProductsPage({ searchParams }: { searchParam
       const price = Number(p.basePrice);
       const first = activeVariants[0] ?? p.variants[0];
 
-      return {
+      return [{
         id: p.id,
         code: p.code ?? first?.sku ?? "",
         name: p.name,
@@ -146,9 +146,8 @@ export default async function RetailProductsPage({ searchParams }: { searchParam
           cost: Number(v.costPrice),
           status: stockState(sellable(v), v.minStock, undefined, v.maxStock),
         })),
-      };
-    })
-    .filter((r): r is ProductRow => r !== null);
+      }];
+    });
 
   if (sp.stock === "low") rows = rows.filter((r) => r.variants.some((v) => v.shelf + v.warehouse <= v.min));
   if (sp.stock === "slow" && slowData) rows = rows.filter((r) => r.variants.some((v) => slowData.allIds.has(v.id)));
