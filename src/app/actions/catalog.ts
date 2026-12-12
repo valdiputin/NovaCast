@@ -303,3 +303,38 @@ export async function getStockHistoryAction(item: { materialId?: string; variant
     return { error: errorMessage(e) };
   }
 }
+// ============================================================================
+// BÁN LẺ — Cấu hình ngưỡng cảnh báo sắp hết (minStock) theo loại sản phẩm
+// ============================================================================
+const categoryMinStockSchema = z.object({
+  categoryId: z.string().min(1, "Thiếu loại sản phẩm"),
+  minStock: z.number().int().min(0, "Ngưỡng tối thiểu phải ≥ 0").max(100000),
+});
+
+export async function updateCategoryMinStockAction(
+  input: z.input<typeof categoryMinStockSchema>
+): Promise<ActionResult<{ updatedVariants: number }>> {
+  try {
+    const parsed = categoryMinStockSchema.safeParse(input);
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+    const store = await requireStore("RETAIL", Role.MANAGER);
+    const { categoryId, minStock } = parsed.data;
+
+    const cat = await prisma.category.findFirst({ where: { id: categoryId, storeId: store.id, deletedAt: null } });
+    if (!cat) return { error: "Không tìm thấy loại sản phẩm" };
+
+    const [, updated] = await prisma.$transaction([
+      prisma.category.update({ where: { id: categoryId }, data: { minStock } }),
+      prisma.productVariant.updateMany({
+        where: { deletedAt: null, product: { storeId: store.id, categoryId, deletedAt: null } },
+        data: { minStock },
+      }),
+    ]);
+
+    revalidatePath("/retail");
+    revalidatePath("/retail/products");
+    return { success: true, updatedVariants: updated.count };
+  } catch (e) {
+    return { error: errorMessage(e) };
+  }
+}
