@@ -182,30 +182,42 @@ async function buildReportData(storeId: string, storeName: string, period: Perio
       : `Tốc độ luân chuyển hàng hóa ổn định, chưa phát hiện nhóm hàng tồn kho lâu trên 3 tháng (giá trị kho hiện tại: ${totalInventoryValue.toLocaleString("vi-VN")} ₫).`,
   ];
 
-  // Nếu cấu hình GEMINI_API_KEY trên Vercel, gọi thêm Gemini để làm giàu phần nhận định chiến lược
-  const geminiKey = process.env.GEMINI_API_KEY;
+  // Gọi thêm Gemini 2.5 Flash (tự nhận diện cả Vertex AI Express key AQ. và AI Studio key AIza)
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
-      const prompt = `Bạn là chuyên gia phân tích tài chính bán lẻ. Dựa trên số liệu kỳ ${bounds.label} của cửa hàng "${storeName}": Doanh thu ${totalRevenue} VND, Vốn nhập ${totalImportCost} VND, Giá vốn bán ${totalCogs} VND, Lãi gộp ${grossProfit} VND (${grossMarginPct}%), Tổng đơn ${orders.length}, Top bán chạy: ${topSellers.map((p) => `${p.name} (${p.soldQty} sp)`).join(", ") || "chưa có"}, Hàng tồn chậm: ${slowItems.length} mã. Viết 2 câu khuyến nghị hành động ngắn gọn, cụ thể bằng tiếng Việt (không markdown).`;
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
-        {
+    const prompt = `Bạn là chuyên gia phân tích tài chính bán lẻ. Dựa trên số liệu kỳ ${bounds.label} của cửa hàng "${storeName}": Doanh thu ${totalRevenue} VND, Vốn nhập ${totalImportCost} VND, Giá vốn bán ${totalCogs} VND, Lãi gộp ${grossProfit} VND (${grossMarginPct}%), Tổng đơn ${orders.length}, Top bán chạy: ${topSellers.map((p) => `${p.name} (${p.soldQty} sp)`).join(", ") || "chưa có"}, Hàng tồn chậm: ${slowItems.length} mã. Viết 2 câu khuyến nghị hành động ngắn gọn, cụ thể bằng tiếng Việt (không markdown).`;
+    const endpoints = geminiKey.startsWith("AQ.")
+      ? [
+          `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        ]
+      : [
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        ];
+
+    for (const url of endpoints) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }),
           signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (text) {
+            aiInsights.push(`Đề xuất AI mở rộng (Gemini 2.5 Flash): ${text}`);
+            break;
+          }
         }
-      );
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = await res.json();
-        const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text) aiInsights.push(`Đề xuất AI mở rộng: ${text}`);
+      } catch {
+        // Thử endpoint tiếp theo hoặc giữ phân tích nội bộ
       }
-    } catch {
-      // Fallback sang phân tích AI nội bộ đã sinh sẵn ở trên
     }
   }
 
