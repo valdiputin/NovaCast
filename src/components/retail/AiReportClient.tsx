@@ -241,7 +241,7 @@ export function AiReportClient({ defaultYear }: { defaultYear: number }) {
               <div className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
                 <TrendingUp className="w-4 h-4 text-emerald-600" /> Lợi nhuận gộp
               </div>
-              <div className="text-xl font-bold text-emerald-600 mt-1 tabular-nums">{money(data.summary.grossProfit)}</div>
+              <div className={`text-xl font-bold mt-1 tabular-nums ${data.summary.grossProfit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{money(data.summary.grossProfit)}</div>
               <div className="text-xs text-emerald-700 font-semibold mt-0.5">Biên lãi: {data.summary.grossMarginPct}%</div>
             </Card>
             <Card className="p-4">
@@ -294,10 +294,10 @@ export function AiReportClient({ defaultYear }: { defaultYear: number }) {
                     <tr key={m.month}>
                       <td className={TD + " font-semibold text-[#1E293B]"}>{m.label}</td>
                       <td className={TD + " text-center"}>{m.orders}</td>
-                      <td className={TD + " text-right font-semibold text-[#1565F5]"}>{money(m.revenue)}</td>
-                      <td className={TD + " text-right text-slate-600"}>{money(m.importCost)}</td>
-                      <td className={TD + " text-right text-slate-600"}>{money(m.cogs)}</td>
-                      <td className={TD + " text-right font-bold text-emerald-600"}>{money(m.profit)}</td>
+                      <td className={TD + " text-right font-semibold text-[#1565F5] whitespace-nowrap tabular-nums"}>{money(m.revenue)}</td>
+                      <td className={TD + " text-right text-slate-600 whitespace-nowrap tabular-nums"}>{money(m.importCost)}</td>
+                      <td className={TD + " text-right text-slate-600 whitespace-nowrap tabular-nums"}>{money(m.cogs)}</td>
+                      <td className={`${TD} text-right font-bold whitespace-nowrap tabular-nums ${m.profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{money(m.profit)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -342,8 +342,8 @@ export function AiReportClient({ defaultYear }: { defaultYear: number }) {
                           </div>
                         </td>
                         <td className={TD + " text-center font-semibold"}>{p.soldQty}</td>
-                        <td className={TD + " text-right text-[#1565F5] font-medium"}>{money(p.revenue)}</td>
-                        <td className={TD + " text-right text-emerald-600 font-medium"}>{money(p.profit)}</td>
+                        <td className={TD + " text-right text-[#1565F5] font-medium whitespace-nowrap tabular-nums"}>{money(p.revenue)}</td>
+                        <td className={`${TD} text-right font-medium whitespace-nowrap tabular-nums ${p.profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{money(p.profit)}</td>
                         <td className={TD + " text-center font-semibold"}>{p.stockQty}</td>
                         <td className={TD + " text-center"}>
                           <Pill label={p.velocity} tone={tone} className="text-xs" />
