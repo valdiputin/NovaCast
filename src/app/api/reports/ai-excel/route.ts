@@ -183,41 +183,81 @@ async function buildReportData(storeId: string, storeName: string, period: Perio
       : `Tốc độ luân chuyển hàng hóa ổn định, chưa phát hiện nhóm hàng tồn kho lâu trên 3 tháng (giá trị kho hiện tại: ${totalInventoryValue.toLocaleString("vi-VN")} ₫).`,
   ];
 
-  // Gọi thêm Gemini 2.5 Flash (tự nhận diện cả Vertex AI Express key AQ. và AI Studio key AIza)
+  // Gọi lần lượt Gemini API với x-goog-api-key
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
     const prompt = `Bạn là chuyên gia phân tích tài chính bán lẻ. Dựa trên số liệu kỳ ${bounds.label} của cửa hàng "${storeName}": Doanh thu ${totalRevenue} VND, Vốn nhập ${totalImportCost} VND, Giá vốn bán ${totalCogs} VND, Lãi gộp ${grossProfit} VND (${grossMarginPct}%), Tổng đơn ${orders.length}, Top bán chạy: ${topSellers.map((p) => `${p.name} (${p.soldQty} sp)`).join(", ") || "chưa có"}, Hàng tồn chậm: ${slowItems.length} mã. Viết 2 câu khuyến nghị hành động ngắn gọn, cụ thể bằng tiếng Việt (không markdown).`;
-    const url = geminiKey.startsWith("AQ.")
-      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`
-      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
-
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }),
-        signal: controller.signal,
+    const endpoints: { url: string; label: string }[] = [
+      {
+        url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        label: "Gemini 3.5 Flash-Lite",
+      },
+      {
+        url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        label: "Gemini 2.5 Flash",
+      },
+    ];
+    if (geminiKey.startsWith("AQ.")) {
+      endpoints.push({
+        url: "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
+        label: "Vertex Gemini 2.5 Flash",
       });
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = await res.json();
-        const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text) {
-          aiInsights.push(`Đề xuất AI mở rộng (Gemini 2.5 Flash): ${text}`);
+    }
+
+    let added = false;
+    let lastErrorStatus = "";
+
+    for (const { url, label } of endpoints) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": geminiKey,
+          },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+
+        if (res.ok) {
+          const data = await res.json();
+          const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (text) {
+            aiInsights.push(`Đề xuất AI mở rộng (${label}): ${text}`);
+            added = true;
+            break;
+          } else {
+            lastErrorStatus = `Lỗi HTTP ${res.status} - Phản hồi không có nội dung đề xuất`;
+          }
         } else {
-          aiInsights.push(`Trạng thái Gemini 2.5 Flash: Phản hồi thành công nhưng không có nội dung đề xuất.`);
+          let detail = res.statusText || "Không xác định";
+          try {
+            const errJson = await res.json();
+            const msg = errJson?.error?.message;
+            if (typeof msg === "string" && msg.trim()) {
+              detail = msg.trim();
+            }
+          } catch {
+            // ignore JSON parse error
+          }
+          const shortDetail = detail.length > 120 ? `${detail.slice(0, 120)}...` : detail;
+          lastErrorStatus = `Lỗi HTTP ${res.status} - ${shortDetail}`;
         }
-      } else {
-        aiInsights.push(`Trạng thái Gemini 2.5 Flash: Lỗi HTTP ${res.status} (${res.statusText || "Không xác định"}).`);
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : String(err);
+        const shortReason = reason.length > 120 ? `${reason.slice(0, 120)}...` : reason;
+        lastErrorStatus = `Lỗi kết nối - ${shortReason}`;
       }
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      aiInsights.push(`Trạng thái Gemini 2.5 Flash: Lỗi kết nối (${reason}).`);
+    }
+
+    if (!added) {
+      aiInsights.push(`Trạng thái Gemini: ${lastErrorStatus || "Không thể kết nối tới Gemini API"}`);
     }
   } else {
-    aiInsights.push(`Trạng thái Gemini 2.5 Flash: Không tìm thấy GEMINI_API_KEY trong biến môi trường.`);
+    aiInsights.push(`Trạng thái Gemini: Không tìm thấy GEMINI_API_KEY trong biến môi trường.`);
   }
 
   return {
