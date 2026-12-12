@@ -166,6 +166,12 @@ export class InventoryService {
       },
     });
 
+    await this.checkLowStockAndNotify(tx, {
+      storeId: input.storeId,
+      variantId: input.variantId,
+      materialId: input.materialId,
+    });
+
     return movement;
   }
 
@@ -332,6 +338,14 @@ export class InventoryService {
 
     if (input.delta > 0) {
       await this.checkOverstockAndNotify(tx, {
+        storeId: input.storeId,
+        variantId: input.variantId,
+        materialId: input.materialId,
+      });
+    }
+
+    if (input.delta < 0) {
+      await this.checkLowStockAndNotify(tx, {
         storeId: input.storeId,
         variantId: input.variantId,
         materialId: input.materialId,
@@ -541,6 +555,53 @@ export class InventoryService {
             message,
             linkUrl: "/warehouse/items",
           },
+        });
+      }
+    }
+  }
+
+  private static async checkLowStockAndNotify(
+    tx: Prisma.TransactionClient,
+    params: { storeId: string; variantId?: string; materialId?: string }
+  ) {
+    if (params.variantId) {
+      const v = await tx.productVariant.findUnique({
+        where: { id: params.variantId },
+        select: { sku: true, name: true, shelfQty: true, warehouseQty: true, minStock: true, product: { select: { name: true } } },
+      });
+      if (!v) return;
+      const qty = v.shelfQty + v.warehouseQty;
+      if (qty > v.minStock) return;
+      const title = `Sắp hết hàng: ${v.product.name} (${v.name})`;
+      const message = `SKU ${v.sku} chỉ còn ${qty} sản phẩm (mức tối thiểu: ${v.minStock}). Cần nhập thêm!`;
+      const existing = await tx.notification.findFirst({
+        where: { storeId: params.storeId, type: NotificationType.LOW_STOCK, isRead: false, title },
+      });
+      if (existing) {
+        await tx.notification.update({ where: { id: existing.id }, data: { message, createdAt: new Date() } });
+      } else {
+        await tx.notification.create({
+          data: { storeId: params.storeId, type: NotificationType.LOW_STOCK, title, message, linkUrl: "/retail/products?stock=low" },
+        });
+      }
+      return;
+    }
+    if (params.materialId) {
+      const m = await tx.material.findUnique({
+        where: { id: params.materialId },
+        select: { sku: true, name: true, unit: true, totalQty: true, minStock: true },
+      });
+      if (!m || m.totalQty > m.minStock) return;
+      const title = `Sắp hết vật tư: ${m.name}`;
+      const message = `SKU ${m.sku} chỉ còn ${m.totalQty} ${m.unit} (mức tối thiểu: ${m.minStock} ${m.unit}).`;
+      const existing = await tx.notification.findFirst({
+        where: { storeId: params.storeId, type: NotificationType.LOW_STOCK, isRead: false, title },
+      });
+      if (existing) {
+        await tx.notification.update({ where: { id: existing.id }, data: { message, createdAt: new Date() } });
+      } else {
+        await tx.notification.create({
+          data: { storeId: params.storeId, type: NotificationType.LOW_STOCK, title, message, linkUrl: "/warehouse/items" },
         });
       }
     }
