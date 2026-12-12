@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Box, ConciergeBell, ShoppingCart, Star, PieChart, User, Home, Boxes, Ticket, Undo2, ClipboardCheck,
-  Download, Upload, ChevronDown, LogOut, ArrowLeftRight, UserCircle2, X,
+  Download, Upload, ChevronDown, LogOut, ArrowLeftRight, UserCircle2, X, Sparkles,
 } from "lucide-react";
 import { cn } from "../ui/common";
 import { LogoMark, LogoText } from "../shell/Logo";
@@ -39,6 +39,7 @@ const NAV: Record<ModuleType, NavItem[]> = {
     { label: <>Xuất &amp; Trả hàng /<br />Chuyển kho</>, href: "/retail/returns", icon: <Undo2 className={ic} /> },
     { label: "Kiểm kê tồn kho", href: "/retail/audit", icon: <ClipboardCheck className={ic} /> },
     { label: <>Bán hàng<br />tại quầy</>, href: "/retail/pos", icon: <ShoppingCart className={ic} /> },
+    { label: <>Báo cáo AI &amp;<br />Xuất Excel</>, href: "/retail/reports", icon: <Sparkles className={ic} /> },
   ],
   warehouse: [
     { label: "Tổng quan", href: "/warehouse", icon: <Home className={ic} fill="currentColor" />, exact: true },
